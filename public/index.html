@@ -9,14 +9,8 @@
       content="Tytus Planck is a software engineer at BibleProject in Cincinnati."
     />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700&display=swap"
-    />
     <link rel="stylesheet" href="/style.css" />
-    <script type="module" src="/main.js"></script>
+    <script type="module" src="/main.js" blocking="render"></script>
 
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -30,13 +24,10 @@
   </head>
   <body>
     <header>
-      <div class="intro">
-        <h1>Tytus Planck</h1>
-        <p>
-          I'm a software engineer at BibleProject in Cincinnati. I've built design systems and
-          <span class="whole">full-stack</span> web apps, and these days I build a lot with AI.
-        </p>
-      </div>
+      <p>
+        I'm a software engineer at BibleProject in Cincinnati. I've built design systems and
+        <span class="whole">full-stack</span> web apps, and these days I build a lot with AI.
+      </p>
       <nav aria-label="Work and contact">
         <a href="https://decodingdisney.com">Decoding Disney</a>
         <a href="https://github.com/tytusplanck">GitHub</a>
@@ -46,29 +37,23 @@
     </header>
 
     <main>
-      <div class="spectrum">
-        <div
-          class="hill"
-          role="img"
-          aria-label="The spectrum of light given off at the chosen temperature, with the visible part in color"
-        >
-          <span class="visible">Visible light</span>
-        </div>
+      <h1>
+        <span class="name">Tytus Planck</span>
+        <svg aria-hidden="true"></svg>
+      </h1>
+
+      <div class="axis">
+        <input type="range" dir="rtl" min="1900" max="12500" step="100" value="3000" aria-label="Temperature" />
+        <button type="button" style="--k: 9600">Vega</button>
+        <button type="button" style="--k: 5772">Sun</button>
+        <button type="button" style="--k: 3000">Light bulb</button>
+        <button type="button" style="--k: 1900">Candle</button>
       </div>
 
-      <div class="controls">
-        <p>
-          The hill is Planck's law, the light given off by anything at
-          <strong class="reading"></strong>. Drag it.
-        </p>
-        <div class="scale">
-          <input id="temperature" type="range" min="0" max="1" step="0.005" value="0.31" aria-label="Temperature" aria-valuetext="3,000 kelvin" />
-          <button type="button" style="--k: 1900">Candle</button>
-          <button type="button" style="--k: 3000">Light bulb</button>
-          <button type="button" style="--k: 5772">Sun</button>
-          <button type="button" style="--k: 9600">Vega</button>
-        </div>
-      </div>
+      <p class="caption">
+        My name, shaped by Planck's law at <strong class="reading">3,000 K</strong>. Slide along it to
+        change the temperature.
+      </p>
     </main>
   </body>
 </html>

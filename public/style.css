@@ -1,27 +1,10 @@
 /*
- * The page is drawn from one number: --kelvin.
- *
- * Its color, the width of the hill, the slider's thumb and the printed temperature are all
- * worked out from it below. Registering it as a <number> is what lets the browser animate it,
- * and everything else follows.
+ * The page takes its color from one number, --kelvin. main.js changes it and draws the name.
  */
 
-@property --kelvin {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 3000;
-}
-
-@property --rounded {
-  syntax: "<integer>";
-  inherits: false;
-  initial-value: 3000;
-}
-
 :root {
+  --kelvin: 3000;
   --ink: #100b08;
-  --coldest: 1700;
-  --hottest: 10500;
 
   /* The color of something this hot: Tanner Helland's fit, good from 1,000 K to 40,000 K. */
   --t: calc(var(--kelvin) / 100);
@@ -35,24 +18,8 @@
 
   background: var(--glow);
   color: var(--ink);
-  font-family: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font: 400 17px/1.45 system-ui, sans-serif;
   -webkit-text-size-adjust: 100%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :root {
-    animation: warm-up 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .glide {
-    transition: --kelvin 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-}
-
-@keyframes warm-up {
-  from {
-    --kelvin: 1900;
-  }
 }
 
 *,
@@ -74,8 +41,14 @@
 body {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100svh;
+  height: 100vh;
+  height: 100svh;
+  min-height: 460px;
+  margin: 0;
+  padding: clamp(20px, 2.8vw, 40px) var(--gutter) clamp(18px, 2.2vw, 32px);
+}
+
+p {
   margin: 0;
 }
 
@@ -85,28 +58,12 @@ header {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 28px 64px;
-  padding: clamp(24px, 3.6vw, 52px) var(--gutter) 0;
+  gap: 10px 64px;
+  font-size: clamp(17px, 1.45vw, 22px);
 }
 
-.intro {
-  flex: 1 1 440px;
-  min-width: 0;
-}
-
-h1 {
-  margin: 0;
-  font-size: clamp(48px, 7.4vw, 108px);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
-}
-
-.intro p {
-  max-width: 29em;
-  margin: 20px 0 0;
-  font-size: clamp(19px, 1.75vw, 27px);
-  line-height: 1.4;
+header p {
+  flex: 0 1 29em;
   text-wrap: balance;
 }
 
@@ -116,205 +73,107 @@ h1 {
 
 nav {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: flex-start;
-  padding-top: 8px;
-  font-size: 18px;
-  line-height: 1.7;
+  gap: 0 22px;
 }
 
-nav a {
+a {
   color: inherit;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 
-nav a:hover {
+a:hover {
   text-decoration-thickness: 3px;
 }
 
-/* The hill */
+/* The name */
 
 main {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-height: 0;
 }
 
-.spectrum {
-  container-type: inline-size;
+h1 {
+  display: flex;
   position: relative;
   flex: 1;
-  min-height: 280px;
-  margin-top: 12px;
-  overflow: hidden;
-  overflow: clip;
-}
-
-/*
- * Planck's curve never changes shape. By Wien's law its peak sits at 2,897,772 / T nanometers,
- * so a cooler body gives the same hill, stretched sideways. One fixed outline is enough, on a box
- * eight peaks wide.
- */
-.hill {
-  --nm: 0.05cqi; /* the window is 2,000 nanometers across */
-
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(8 * 2897772 / var(--kelvin) * var(--nm));
-  background:
-    linear-gradient(
-        90deg in oklab,
-        var(--ink),
-        #4a1a9e 9%,
-        #3a35ff 19%,
-        #0a84ff 27%,
-        #00b8a0 33%,
-        #1fc255 40%,
-        #a5dc00 48%,
-        #ffe100 54%,
-        #ff9500 60%,
-        #ff4d00 66%,
-        #e01010 74%,
-        #7a0505 88%,
-        var(--ink)
-      )
-      calc(380 * var(--nm)) 0 / calc(370 * var(--nm)) 100% no-repeat,
-    var(--ink);
-  cursor: grab;
+  align-items: flex-end;
+  min-height: 0;
+  margin: clamp(20px, 3vw, 44px) 0 0;
+  font-size: 13vw;
+  line-height: 1;
+  cursor: ew-resize;
   touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
-
-  /* y = x^-5 / (e^(4.965 / x) - 1), where x is the wavelength as a multiple of the peak's */
-  clip-path: polygon(
-    2.25% 100%, 3.25% 99.94%, 3.5% 99.84%, 3.75% 99.63%, 4% 99.25%, 4.125% 98.97%, 4.25% 98.62%,
-    4.375% 98.19%, 4.5% 97.67%, 4.625% 97.05%, 4.75% 96.32%, 4.875% 95.48%, 5% 94.53%,
-    5.125% 93.45%, 5.25% 92.26%, 5.375% 90.94%, 5.5% 89.5%, 5.625% 87.94%, 5.75% 86.27%,
-    5.875% 84.48%, 6% 82.6%, 6.125% 80.61%, 6.25% 78.54%, 6.445% 75.14%, 6.641% 71.57%,
-    6.836% 67.88%, 7.031% 64.1%, 7.422% 56.39%, 7.812% 48.74%, 8.008% 45%, 8.203% 41.36%,
-    8.398% 37.83%, 8.594% 34.44%, 8.789% 31.2%, 8.984% 28.12%, 9.18% 25.22%, 9.375% 22.49%,
-    9.57% 19.96%, 9.766% 17.61%, 9.961% 15.45%, 10.156% 13.49%, 10.352% 11.71%, 10.547% 10.12%,
-    10.742% 8.71%, 10.938% 7.48%, 11.133% 6.42%, 11.328% 5.52%, 11.523% 4.78%, 11.719% 4.19%,
-    11.914% 3.75%, 12.109% 3.44%, 12.305% 3.26%, 12.5% 3.2%, 12.695% 3.26%, 12.891% 3.42%,
-    13.086% 3.68%, 13.281% 4.04%, 13.477% 4.48%, 13.672% 5%, 13.867% 5.59%, 14.062% 6.25%,
-    14.453% 7.76%, 14.844% 9.46%, 15.234% 11.34%, 15.625% 13.34%, 16.016% 15.45%, 16.406% 17.63%,
-    17.188% 22.14%, 18.75% 31.24%, 19.531% 35.66%, 20.312% 39.9%, 21.094% 43.94%, 21.875% 47.76%,
-    22.656% 51.35%, 23.438% 54.71%, 24.219% 57.84%, 25% 60.76%, 25.781% 63.47%, 26.562% 65.98%,
-    27.344% 68.3%, 28.125% 70.45%, 28.906% 72.44%, 29.688% 74.28%, 30.469% 75.99%, 31.25% 77.56%,
-    32.031% 79.02%, 32.812% 80.36%, 33.594% 81.61%, 34.375% 82.77%, 35.156% 83.84%,
-    35.938% 84.83%, 36.719% 85.75%, 37.5% 86.61%, 39.062% 88.14%, 40.625% 89.47%, 42.188% 90.62%,
-    43.75% 91.62%, 45.312% 92.5%, 46.875% 93.27%, 48.438% 93.94%, 50% 94.53%, 51.562% 95.05%,
-    53.125% 95.52%, 56.25% 96.29%, 59.375% 96.91%, 62.5% 97.41%, 65.625% 97.81%, 68.75% 98.13%,
-    75% 98.62%, 81.25% 98.96%, 87.5% 99.21%, 100% 99.51%, 100% 100%
-  );
 }
 
-.hill:active {
-  cursor: grabbing;
-}
-
-.visible {
+svg {
   position: absolute;
-  bottom: 14px;
-  left: calc(750 * var(--nm) + 12px);
-  color: var(--glow);
-  font-size: 16px;
-  line-height: 1.3;
-  white-space: nowrap;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-/* Temperature */
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 72px;
-  margin-top: -1px; /* no seam under the hill */
-  padding: 16px var(--gutter) clamp(16px, 2vw, 28px);
-  background: var(--ink);
-  color: var(--glow);
-  font-size: 17px;
-  line-height: 1.45;
+.line {
+  fill: none;
+  stroke: currentColor;
 }
 
-.controls p {
-  flex: 1 1 300px;
-  max-width: 24em;
-  margin: 0;
-  text-wrap: pretty;
+.shape {
+  fill: currentColor;
 }
 
-/* The number is a CSS counter, so it ticks along with the animation. */
-.reading {
-  --rounded: calc(var(--kelvin));
-
-  counter-reset: thousands calc(round(down, var(--rounded) / 1000)) rest calc(mod(var(--rounded), 1000));
-  white-space: nowrap;
+/* Still there to be read out, or to be seen if the script never runs. */
+.drawn .name {
+  position: absolute;
+  clip-path: inset(50%);
 }
 
-.reading::before {
-  content: counter(thousands) "," counter(rest, three-digits) " K";
-}
+/* What the letters stand on: wavelengths from 230 to 1,560 nanometers, with the ones we can see. */
 
-@counter-style three-digits {
-  system: extends decimal;
-  pad: 3 "0";
-}
-
-/*
- * The scale is logarithmic, so equal moves feel equal. Anything on it with a --k is placed by its
- * temperature.
- */
-.scale {
-  --thumb: 24px;
-  --k: var(--kelvin);
+.axis {
+  --nm: calc(100% / 1330);
 
   position: relative;
-  flex: 2 1 420px;
-  min-width: 0;
-  height: 78px;
+  height: 58px;
+  margin-top: 9px;
 }
 
-.scale::after,
-.scale button {
-  position: absolute;
-  left: calc(
-    var(--thumb) / 2 + (100% - var(--thumb)) * log(var(--k) / var(--coldest)) /
-      log(var(--hottest) / var(--coldest))
-  );
-  translate: -50%;
-}
-
-.scale::before {
+.axis::before {
   content: "";
   position: absolute;
-  top: 21px;
   width: 100%;
-  height: 2px;
-  background: currentColor;
+  height: 7px;
+  background: linear-gradient(
+    90deg in oklab,
+    var(--ink) calc(150 * var(--nm)),
+    #4a1a9e calc(183 * var(--nm)),
+    #3a35ff calc(220 * var(--nm)),
+    #0a84ff calc(250 * var(--nm)),
+    #00b8a0 calc(272 * var(--nm)),
+    #1fc255 calc(298 * var(--nm)),
+    #a5dc00 calc(328 * var(--nm)),
+    #ffe100 calc(350 * var(--nm)),
+    #ff9500 calc(372 * var(--nm)),
+    #ff4d00 calc(394 * var(--nm)),
+    #e01010 calc(424 * var(--nm)),
+    #7a0505 calc(476 * var(--nm)),
+    var(--ink) calc(520 * var(--nm))
+  );
 }
 
-.scale::after {
-  content: "";
-  top: calc(22px - var(--thumb) / 2);
-  width: var(--thumb);
-  height: var(--thumb);
-  border-radius: 50%;
-  background: currentColor;
-  pointer-events: none;
-}
-
-.scale:has(input:focus-visible)::after {
-  outline: 2px solid;
-  outline-offset: 3px;
-}
-
-.scale button {
-  top: 34px;
+.axis button {
+  position: absolute;
+  top: 10px;
+  left: calc((2897772 / var(--k) - 230) * var(--nm)); /* where this temperature peaks */
   min-height: 44px;
   padding: 0 4px;
+  translate: -50%;
   border: 0;
   background: none;
   color: inherit;
@@ -323,50 +182,52 @@ main {
   cursor: pointer;
 }
 
-.scale button::before {
-  content: "";
-  position: absolute;
-  top: -11px;
-  left: 50%;
-  width: 1px;
-  height: 8px;
-  background: currentColor;
-}
-
-.scale button:hover {
+.axis button:hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-/* The real slider lies on top, unseen: it takes the pointer, the keyboard and the screen reader. */
-.scale input {
+/* For the keyboard and screen readers. The name itself takes the pointer. */
+.axis input {
   position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-  height: 44px;
-  margin: 0;
   opacity: 0;
-  cursor: grab;
+  pointer-events: none;
 }
 
-.scale input::-webkit-slider-thumb {
-  width: var(--thumb);
-  height: var(--thumb);
+main:has(input:focus-visible) h1 {
+  outline: 2px solid;
+  outline-offset: 6px;
 }
 
-@media (max-width: 760px) {
+.caption {
+  text-wrap: pretty;
+}
+
+/* Without the script there's nothing to slide. */
+html:not(.drawn) :is(.axis button, .caption) {
+  visibility: hidden;
+}
+
+.reading {
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
   nav {
-    flex-flow: row wrap;
-    gap: 2px 18px;
-    padding-top: 0;
+    gap: 0 15px;
     font-size: 16px;
   }
 
-  nav a {
-    padding: 8px 0;
+  /* No room to center it under its mark. */
+  .axis button:last-child {
+    right: -4px;
+    left: auto;
+    translate: none;
   }
+}
 
-  .visible {
-    display: none;
+@media (pointer: coarse) {
+  a {
+    padding: 8px 0;
   }
 }
