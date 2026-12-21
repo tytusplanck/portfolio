@@ -1,13 +1,12 @@
-// The name is a graph. Each letter stands at one wavelength of light and is as tall as Planck's
+// PLANCK is a graph. Each letter stands at one wavelength of light and is as tall as Planck's
 // law says that light is bright. Wherever you point becomes the peak.
 
 const SHORTEST = 230; // nanometers, at the left edge of the name
 const LONGEST = 1560; // and at the right
 const PEAK = 2897772; // Wien's law: the brightest wavelength × the temperature
-const NAME = 'TYTUS PLANCK';
 
 const root = document.documentElement;
-const stage = document.querySelector('h1');
+const stage = document.querySelector('.curve');
 const drawing = document.querySelector('svg');
 const reading = document.querySelector('.reading');
 const slider = document.querySelector('input');
@@ -23,7 +22,7 @@ function brightness(nm, kelvin) {
 // height instead: `w` wide, `h` tall and `s` thick. Each gives a line to stroke and a shape to fill.
 
 function rounded(w, h, s) {
-  return { l: s / 2, r: w - s / 2, t: s / 2, b: h - s / 2, m: h / 2, c: Math.min(w * 0.3, (h - s) / 4) };
+  return { l: s / 2, r: w - s / 2, t: s / 2, b: h - s / 2, c: Math.min(w * 0.3, (h - s) / 4) };
 }
 
 // A slanted stroke with level ends, given its middle at the top and at the bottom.
@@ -35,12 +34,7 @@ const across = (dx, dy, s) => s * Math.hypot(1, dx / dy); // a slanted stroke's 
 const block = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;
 
 const LETTERS = {
-  T: (w, h, s) => [`M0 ${s / 2}H${w}M${w / 2} ${s / 2}V${h}`],
   L: (w, h, s) => [`M${s / 2} 0V${h - s / 2}H${w}`],
-  U: (w, h, s) => {
-    const { l, r, b, c } = rounded(w, h, s);
-    return [`M${l} 0V${b - c}A${c} ${c} 0 0 0 ${l + c} ${b}H${r - c}A${c} ${c} 0 0 0 ${r} ${b - c}V0`];
-  },
   C: (w, h, s) => {
     const { l, r, t, b, c } = rounded(w, h, s);
     const end = Math.max(t + c, h * 0.3);
@@ -49,29 +43,10 @@ const LETTERS = {
         `V${b - c}A${c} ${c} 0 0 0 ${l + c} ${b}H${r - c}A${c} ${c} 0 0 0 ${r} ${b - c}V${h - end}`,
     ];
   },
-  S: (w, h, s) => {
-    const { l, r, t, b, m, c } = rounded(w, h, s);
-    const end = Math.max(t + c, h * 0.27);
-    return [
-      `M${r} ${end}V${t + c}A${c} ${c} 0 0 0 ${r - c} ${t}H${l + c}A${c} ${c} 0 0 0 ${l} ${t + c}` +
-        `V${m - c}A${c} ${c} 0 0 0 ${l + c} ${m}H${r - c}A${c} ${c} 0 0 1 ${r} ${m + c}` +
-        `V${b - c}A${c} ${c} 0 0 1 ${r - c} ${b}H${l + c}A${c} ${c} 0 0 1 ${l} ${b - c}V${h - end}`,
-    ];
-  },
   P: (w, h, s) => {
     const { l, r, t, c } = rounded(w, h, s);
     const low = Math.max(h * 0.56, t + 2 * c);
     return [`M${l} ${h}V${t}H${r - c}A${c} ${c} 0 0 1 ${r} ${t + c}V${low - c}A${c} ${c} 0 0 1 ${r - c} ${low}H${l}`];
-  },
-  Y: (w, h, s) => {
-    const fork = h * 0.52;
-    const left = (w - s) / 2;
-    const q = across(left, fork, s);
-    const notch = ((w / 2 - q) * fork) / left;
-    return [
-      '',
-      `M0 0H${q}L${w / 2} ${notch}L${w - q} 0H${w}L${w - left} ${fork}V${h}H${left}V${fork}Z`,
-    ];
   },
   A: (w, h, s) => {
     const q = across((w - s) / 2, h, s);
@@ -104,7 +79,7 @@ const LETTERS = {
 
 // Layout
 
-const letters = [...NAME.replace(' ', '')].map((character) => ({ character, height: 0, speed: 0 }));
+const letters = [...'PLANCK'].map((character) => ({ character, height: 0, speed: 0 }));
 drawing.innerHTML = '<g><path class="line" /><path class="shape" /></g>'.repeat(letters.length);
 letters.forEach((letter, i) => (letter.element = drawing.children[i]));
 
@@ -114,12 +89,12 @@ let target = kelvin;
 
 function layout() {
   const { clientWidth: width, clientHeight: height } = stage;
-  const w = width / 13.35; // eleven letters, nine gaps and the space
-  const s = w * 0.29;
-  const tallest = Math.min(height, width * 1.05); // on a phone, any taller and the letters clog
-  size = { w, s, bottom: height, tallest, shortest: Math.max(s * 5.2, tallest * 0.2) };
+  const w = width / 6.7; // six letters and the gaps between them
+  const s = w * 0.27;
+  const tallest = Math.min(height, width * 0.9);
+  size = { w, s, bottom: height, tallest, shortest: tallest * 0.45 };
   letters.forEach((letter, i) => {
-    letter.x = i * w * 1.17 + (i > 4 ? w * 0.65 : 0);
+    letter.x = i * w * 1.14;
     letter.nm = SHORTEST + ((letter.x + w / 2) / width) * (LONGEST - SHORTEST);
   });
   drawing.setAttribute('stroke-width', s);
@@ -196,7 +171,7 @@ for (const button of document.querySelectorAll('.axis button')) {
   button.addEventListener('click', () => setTemperature(Number(button.style.getPropertyValue('--k'))));
 }
 
-// The first frame is the plain name, already readable. Then it takes its shape.
+// The first frame is the plain word, already readable. Then it takes its shape.
 root.classList.add('drawn');
 new ResizeObserver(() => {
   const first = !size;
