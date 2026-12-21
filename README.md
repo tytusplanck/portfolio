@@ -18,4 +18,4 @@ Then open http://localhost:8000.
 ## Deploy
 
 Vercel serves `public/` as it is. Pushing to `main` updates the live site, and any other branch gets a
-preview.
+preview. `package.json` is only there to tell Vercel which Node version to use.
