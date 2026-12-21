@@ -115,9 +115,33 @@ main {
   min-height: 0;
   margin-top: clamp(20px, 3vw, 44px);
   cursor: ew-resize;
-  touch-action: pan-y;
+}
+
+/* A thumb often starts in the margin. */
+.curve::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--gutter));
+}
+
+/* A finger on these is sliding, never scrolling, whichever way it sets off. */
+.curve,
+.axis {
+  touch-action: none;
+  -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
+}
+
+.zoomed :is(.curve, .axis) {
+  touch-action: auto;
+}
+
+/* Too short to fit, like a phone on its side: up and down has to scroll. */
+@media (max-height: 459px) {
+  .curve {
+    touch-action: pan-y;
+  }
 }
 
 svg {
@@ -142,13 +166,13 @@ svg {
   --nm: calc(100% / 1330);
 
   position: relative;
-  height: 58px;
-  margin-top: 9px;
+  height: 67px;
 }
 
 .axis::before {
   content: "";
   position: absolute;
+  top: 9px;
   width: 100%;
   height: 7px;
   background: linear-gradient(
@@ -171,7 +195,7 @@ svg {
 
 .axis button {
   position: absolute;
-  top: 10px;
+  top: 19px;
   left: calc((2897772 / var(--k) - 230) * var(--nm)); /* where this temperature peaks */
   min-height: 44px;
   padding: 0 4px;
@@ -184,9 +208,12 @@ svg {
   cursor: pointer;
 }
 
-.axis button:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+/* A tap would leave this behind. */
+@media (hover: hover) {
+  .axis button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 /* For the keyboard and screen readers. The name itself takes the pointer. */
@@ -211,12 +238,17 @@ html:not(.drawn) main {
 }
 
 .reading {
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 @media (max-width: 600px) {
   nav {
     gap: 0 15px;
+    font-size: 16px;
+  }
+
+  .caption {
     font-size: 16px;
   }
 
