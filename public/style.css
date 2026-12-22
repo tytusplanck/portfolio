@@ -237,7 +237,7 @@ html:not(.drawn) main {
   visibility: hidden;
 }
 
-.reading {
+.caption strong {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

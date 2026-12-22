@@ -9,8 +9,9 @@ const root = document.documentElement;
 const main = document.querySelector('main');
 const stage = document.querySelector('.curve');
 const drawing = document.querySelector('svg');
-const caption = document.querySelector('.caption');
+const note = document.querySelector('.caption');
 const reading = document.querySelector('.reading');
+const peak = document.querySelector('.peak');
 const slider = document.querySelector('input');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -103,13 +104,20 @@ function layout() {
   drawing.setAttribute('stroke-width', s);
 }
 
-// Five digits can push the caption onto another line, and that would move the letters. Keep the room.
+function caption(kelvin) {
+  reading.textContent = `${Math.round(kelvin).toLocaleString('en-US')} K`;
+  peak.textContent = `${Math.round(PEAK / kelvin).toLocaleString('en-US')} nm`;
+}
+
+// More digits can push the caption onto another line, and that would move the letters. Keep the room.
 function reserve() {
-  const shown = reading.textContent;
-  reading.textContent = '10,000 K';
-  caption.style.minHeight = 0;
-  caption.style.minHeight = `${Math.ceil(caption.getBoundingClientRect().height)}px`;
-  reading.textContent = shown;
+  note.style.minHeight = 0;
+  const heights = [SHORTEST, LONGEST].map((nm) => {
+    caption(PEAK / nm);
+    return note.getBoundingClientRect().height;
+  });
+  note.style.minHeight = `${Math.ceil(Math.max(...heights))}px`;
+  caption(kelvin);
 }
 
 const goal = ({ nm }) => size.shortest + (size.tallest - size.shortest) * brightness(nm, kelvin);
@@ -122,7 +130,7 @@ function draw() {
     element.children[1].setAttribute('d', shape);
   }
   root.style.setProperty('--kelvin', Math.round(kelvin));
-  reading.textContent = `${Math.round(kelvin).toLocaleString('en-US')} K`;
+  caption(kelvin);
 }
 
 // Movement: the temperature eases toward its target, and each letter follows on a spring. While
